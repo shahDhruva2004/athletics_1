@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Payment Successful - Event Pending Approval</title>
+<style>
+  /* --- General Page Styling --- */
+  body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+    margin: 0;
+    padding: 20px;
+  }
+
+  .thankyou-box {
+    background: #fff;
+    padding: 40px 50px;
+    border-radius: 15px;
+    box-shadow: 0 12px 40px rgba(0,0,0,0.15);
+    max-width: 650px;
+    width: 100%;
+    text-align: center;
+  }
+
+  /* --- Success Icon --- */
+  .success-icon {
+    font-size: 60px;
+    color: #4caf50;
+    margin-bottom: 20px;
+  }
+
+  /* --- Heading & Subtitle --- */
+  h1 {
+    color: #333;
+    font-size: 28px;
+    margin: 10px 0;
+  }
+
+  .subtitle {
+    color: #667eea;
+    font-weight: 600;
+    font-size: 16px;
+    margin-bottom: 25px;
+  }
+
+  /* --- Paragraph --- */
+  p {
+    font-size: 16px;
+    color: #555;
+    line-height: 1.6;
+    margin: 15px 0;
+  }
+
+  /* --- Workflow Section --- */
+  .workflow {
+    background: #f8f9fa;
+    border-left: 4px solid #667eea;
+    padding: 25px 20px;
+    margin: 30px 0;
+    border-radius: 10px;
+    text-align: left;
+  }
+
+  .workflow h3 {
+    margin-top: 0;
+    font-size: 18px;
+    margin-bottom: 20px;
+    color: #333;
+  }
+
+  .workflow-step {
+    display: flex;
+    align-items: flex-start;
+    margin-bottom: 15px;
+  }
+
+  .workflow-step:last-child {
+    margin-bottom: 0;
+  }
+
+  .step-number {
+    background: #667eea;
+    color: white;
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: bold;
+    margin-right: 15px;
+    flex-shrink: 0;
+    margin-top: 3px;
+    font-size: 14px;
+  }
+
+  .step-content h4 {
+    margin: 0 0 5px 0;
+    font-size: 15px;
+    color: #333;
+  }
+
+  .step-content p {
+    margin: 0;
+    font-size: 14px;
+    color: #555;
+  }
+
+  /* --- Approval Timeline --- */
+  .approval-timeline {
+    background: #e8f5e9;
+    border: 1px solid #81c784;
+    padding: 20px;
+    border-radius: 10px;
+    margin: 25px 0;
+    text-align: left;
+  }
+
+  .approval-timeline h3 {
+    margin: 0 0 15px 0;
+    font-size: 16px;
+    color: #2e7d32;
+  }
+
+  .timeline-item {
+    display: flex;
+    align-items: center;
+    margin-bottom: 12px;
+    font-size: 14px;
+    color: #333;
+  }
+
+  .timeline-item:last-child {
+    margin-bottom: 0;
+  }
+
+  .timeline-indicator {
+    width: 12px;
+    height: 12px;
+    background: #4caf50;
+    border-radius: 50%;
+    margin-right: 12px;
+    flex-shrink: 0;
+  }
+
+  /* --- Alert Box --- */
+  .alert {
+    background: #fff3cd;
+    border-left: 4px solid #ffc107;
+    padding: 15px;
+    border-radius: 10px;
+    margin: 20px 0;
+    color: #856404;
+    text-align: left;
+    font-size: 14px;
+  }
+
+  /* --- Buttons --- */
+  .button-group {
+    display: flex;
+    gap: 15px;
+    margin-top: 30px;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+
+  a, button {
+    padding: 12px 28px;
+    border-radius: 8px;
+    text-decoration: none;
+    border: none;
+    cursor: pointer;
+    font-size: 16px;
+    font-weight: 600;
+    transition: all 0.3s ease;
+    min-width: 160px;
+    text-align: center;
+  }
+
+  .btn-primary {
+    background: #667eea;
+    color: #fff;
+  }
+
+  .btn-primary:hover {
+    background: #5568d3;
+    transform: translateY(-2px);
+    box-shadow: 0 5px 15px rgba(102,126,234,0.4);
+  }
+
+  .btn-secondary {
+    background: #f5f5f5;
+    color: #333;
+  }
+
+  .btn-secondary:hover {
+    background: #eeeeee;
+  }
+
+  /* --- Footer Text --- */
+  .footer-text {
+    margin-top: 30px;
+    font-size: 14px;
+    color: #999;
+    text-align: center;
+  }
+
+  /* --- Responsive --- */
+  @media (max-width: 600px) {
+    .thankyou-box {
+      padding: 25px 20px;
+    }
+
+    h1 {
+      font-size: 24px;
+    }
+
+    .workflow h3 {
+      font-size: 16px;
+    }
+
+    .workflow-step h4 {
+      font-size: 14px;
+    }
+
+    .button-group {
+      flex-direction: column;
+    }
+  }
+</style>
+</head>
+<body>
+
+<div class="thankyou-box">
+  <div class="success-icon">✅</div>
+  <h1>Payment Successful!</h1>
+  <div class="subtitle">Your event is pending approval</div>
+
+  <p>
+    Thank you for submitting your event! Your payment of <strong>₹150</strong> has been processed successfully.
+  </p>
+
+  <div class="workflow">
+    <h3>📋 Event Approval Workflow</h3>
+
+    <div class="workflow-step">
+      <div class="step-number">1</div>
+      <div class="step-content">
+        <h4>Payment Confirmed</h4>
+        <p>Your payment has been processed and verified</p>
+      </div>
+    </div>
+
+    <div class="workflow-step">
+      <div class="step-number">2</div>
+      <div class="step-content">
+        <h4>Pending Super Admin Review</h4>
+        <p>Your event is now in the Super Admin approval queue</p>
+      </div>
+    </div>
+
+    <div class="workflow-step">
+      <div class="step-number">3</div>
+      <div class="step-content">
+        <h4>Approval/Rejection Decision</h4>
+        <p>Super Admin will review your event details and make a decision</p>
+      </div>
+    </div>
+
+    <div class="workflow-step">
+      <div class="step-number">4</div>
+      <div class="step-content">
+        <h4>Notification & Publishing</h4>
+        <p>You'll be notified of the decision, and approved events go live</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="approval-timeline">
+    <h3>⏱️ Typical Approval Timeline</h3>
+    <div class="timeline-item">
+      <div class="timeline-indicator"></div>
+      <span><strong>24-48 hours:</strong> Super Admin review period</span>
+    </div>
+    <div class="timeline-item">
+      <div class="timeline-indicator"></div>
+      <span><strong>Instant:</strong> Event goes live after approval</span>
+    </div>
+    <div class="timeline-item">
+      <div class="timeline-indicator"></div>
+      <span><strong>Immediate:</strong> You receive approval notification</span>
+    </div>
+  </div>
+
+  <div class="alert">
+    <strong>📌 Important:</strong> Your event will not be visible to athletes until it's approved by the Super Admin. Please ensure all details are accurate and complete.
+  </div>
+
+  <div class="button-group">
+    <a href="index.html" class="btn-primary">← Back to Home</a>
+    <a href="event.html" class="btn-secondary">Create Another Event</a>
+  </div>
+
+  <p class="footer-text">
+    Need help? Contact support at support@athleticsplatform.com
+  </p>
+</div>
+
+</body>
+</html>

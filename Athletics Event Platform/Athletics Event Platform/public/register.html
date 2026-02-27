@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Event Registration</title>
+<script type="module">
+  import { mockEvents } from './scripts/data.js';
+
+  // Fetch events from backend and populate dropdown
+  async function loadEvents() {
+    const eventSelect = document.getElementById('eventNameSelect');
+    let allEvents = [...mockEvents]; // Start with mock events
+
+    // Try to fetch approved events from backend
+    try {
+      const response = await fetch('http://127.0.0.1:8000/api/approved-events/');
+      if (response.ok) {
+        const backendEvents = await response.json();
+        console.log('Fetched backend events:', backendEvents);
+
+        // Add backend events to the list
+        backendEvents.forEach(event => {
+          // Check if event already exists in mockEvents
+          const exists = allEvents.some(e => e.title === event.title);
+          if (!exists) {
+            allEvents.push({
+              id: event.id,
+              title: event.title,
+              date: event.date,
+              location: event.location,
+              distance: event.distance || '—',
+              category: event.category || 'Running',
+              status: 'upcoming',
+              imageUrl: event.imageUrl || 'https://placehold.co/400x300'
+            });
+          }
+        });
+      }
+    } catch (err) {
+      console.log('Backend events not available, using mock events only');
+    }
+
+    // Populate dropdown with all events
+    allEvents.forEach(event => {
+      const option = document.createElement('option');
+      option.value = event.title;
+      option.textContent = event.title;
+      eventSelect.appendChild(option);
+    });
+
+    // Sort options alphabetically (keep --Select-- at top)
+    const options = Array.from(eventSelect.options);
+    const selectOption = options[0];
+    options.slice(1).sort((a, b) => a.textContent.localeCompare(b.textContent)).forEach(opt => {
+      eventSelect.appendChild(opt);
+    });
+
+    // Store all events globally for ID mapping
+    window.allEventsList = allEvents;
+
+    // Pre-populate form with event data if coming from event details
+    const urlParams = new URLSearchParams(window.location.search);
+    const eventId = urlParams.get('id');
+
+    if (eventId) {
+      const event = allEvents.find(e => String(e.id) === String(eventId));
+      if (event) {
+        eventSelect.value = event.title;
+      }
+    }
+  }
+
+  // Load events when DOM is ready
+  document.addEventListener('DOMContentLoaded', loadEvents);
+</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<style>
+/* ====== General Page Styling ====== */
+body {
+    font-family: 'Inter', sans-serif;
+    
+    margin: 0;
+    padding: 0;
+    color: #374151;
+}
+
+h1 {
+    text-align: center;
+    color: #1e3a8a;
+    font-weight: 700;
+    margin-bottom: 30px;
+}
+
+/* ====== Container ====== */
+.container {
+    max-width: 550px;
+    margin: 60px auto;
+    background: #ffffff;
+    padding: 40px 35px;
+    border-radius: 16px;
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.1);
+    border: 1px solid #e5e7eb;
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.container:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 16px 40px rgba(0, 0, 0, 0.15);
+}
+
+/* ====== Labels & Inputs ====== */
+label {
+    display: block;
+    margin-top: 15px;
+    font-weight: 600;
+    font-size: 14px;
+    color: #1f2937;
+}
+
+input, select, textarea {
+    width: 100%;
+    padding: 12px 14px;
+    margin-top: 6px;
+    border-radius: 8px;
+    border: 1.5px solid #cbd5e1;
+    font-size: 14px;
+    transition: border-color 0.3s ease, box-shadow 0.3s ease;
+}
+
+input:focus, select:focus, textarea:focus {
+    border-color: #3b82f6;
+    box-shadow: 0 0 6px rgba(59, 130, 246, 0.3);
+    outline: none;
+}
+
+/* ====== Buttons ====== */
+button {
+    margin-top: 25px;
+    width: 100%;
+    padding: 14px;
+    border: none;
+    border-radius: 10px;
+    background: #3b82f6;
+    color: #ffffff;
+    font-size: 16px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.3s ease, transform 0.2s ease;
+}
+
+button:hover {
+    background: #2563eb;
+    transform: translateY(-2px);
+}
+
+button:active {
+    transform: translateY(0);
+}
+
+/* ====== Form Sections ====== */
+h4 {
+    margin-top: 25px;
+    font-size: 16px;
+    font-weight: 600;
+    color: #1e40af;
+    border-bottom: 1px solid #e5e7eb;
+    padding-bottom: 6px;
+}
+
+/* Optional Note */
+.optional-note {
+    font-size: 13px;
+    color: #6b7280;
+    margin-top: 6px;
+}
+
+/* ====== QR Section ====== */
+#qr-reader img {
+    width: 220px;
+    height: 220px;
+    border-radius: 12px;
+    border: 2px solid #3b82f6;
+    box-shadow: 0 6px 20px rgba(0,0,0,0.08);
+    margin-bottom: 8px;
+}
+
+/* ====== Flex Row for Payment Fields ====== */
+.flex-row {
+    display: flex;
+    gap: 10px;
+}
+
+.flex-row div {
+    flex: 1;
+}
+
+/* ====== Responsive ====== */
+@media (max-width: 600px) {
+    .container {
+        margin: 30px 15px;
+        padding: 30px 20px;
+    }
+
+    .flex-row {
+        flex-direction: column;
+    }
+}
+
+/* ====== Subtle Animations ====== */
+input, select, textarea, button {
+    transition: all 0.3s ease;
+}
+
+/* Back to Events Button */
+.back-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px; /* space between arrow and text */
+  padding: 10px 18px;
+  font-size: 14px;
+  font-weight: 600;
+  color: #1e40af; /* button text color */
+  background-color: #fff; /* button background */
+  border: 2px solid #1e40af; /* border color */
+  border-radius: 12px; /* rounded corners */
+  cursor: pointer;
+  text-decoration: none; /* remove underline */
+  transition: all 0.3s ease;
+}
+
+.back-btn:hover {
+  background: linear-gradient(135deg, #2563eb 0%, #1e40af 100%);
+  color: #fff; /* text turns white on hover */
+  transform: translateY(-2px); /* slight lift effect */
+  box-shadow: 0 6px 18px rgba(37, 99, 235, 0.3); /* subtle shadow */
+}
+
+</style>
+
+</head>
+<body>
+
+<div class="container">
+    <a href="index.html" class="back-btn">← Back to Events</a>
+  <h1>Event Registration</h1>
+  <form id="registrationForm" method="post">
+    <label>First Name</label><input type="text" name="first_name" required>
+    <label>Last Name</label><input type="text" name="last_name" required>
+    <label>Email</label><input type="email" name="email" required>
+    <label>Mobile</label><input type="tel" name="mobile" required>
+    <label>Gender</label>
+    <select name="gender" required>
+      <option value="">--Select--</option>
+      <option>Male</option>
+      <option>Female</option>
+      <option>Other</option>
+    </select>
+    <label>Event Name</label>
+    <select name="event_name" required id="eventNameSelect">
+      <option value="">--Select--</option>
+    </select>
+    <label>Amount</label><input type="text" name="amount">
+    <label>Emergency Contact</label><input type="tel" name="emergency_contact" required>
+    <label>Medical Condition</label><textarea name="medical_condition"></textarea>
+
+    <h4>💳 Payment Details</h4>
+
+        <label>Cardholder Name</label>
+        <input type="text" placeholder="Name on Card">
+
+        <label>Card Number</label>
+        <input type="text" maxlength="16" placeholder="XXXX XXXX XXXX XXXX">
+
+        <div class="flex-row">
+          <div>
+            <label>Expiry (MM/YY)</label>
+            <input type="text" placeholder="MM/YY">
+          </div>
+          <div>
+            <label>CVV</label>
+            <input type="password" maxlength="4">
+          </div>
+        </div>
+
+        <h4>📌 Or Pay via QR</h4>
+      <div class="optional-note">Scan using GPay / PhonePe / Paytm</div>
+
+    <!-- Show QR Button -->
+      <button type="button" class="btn" onclick="toggleQR()">Show QR Code</button>
+
+    <!-- QR Code (hidden initially) -->
+    <div id="qr-reader" style="display: none; text-align: center; margin-top: 15px;">
+    <img src="https://api.qrserver.com/v1/create-qr-code/?size=220x220&data=upi-demo-payment" alt="QR Code">
+    <p>UPI ID: demo@upi</p>
+    </div>
+
+    <button type="submit">Submit Registration</button>
+  </form>
+</div>
+
+
+</script>
+<script type="module">
+import { saveRegistration } from './scripts/storage.js';
+import { mockEvents } from './scripts/data.js';
+
+// Function to get event ID from event title
+function getEventIdFromTitle(eventTitle) {
+    // First try using the global allEventsList (which includes backend events)
+    if (window.allEventsList) {
+        const event = window.allEventsList.find(e => e.title === eventTitle);
+        if (event) {
+            return String(event.id);
+        }
+    }
+
+    // Fallback to mockEvents
+    const mockEvent = mockEvents.find(e => e.title === eventTitle);
+    if (mockEvent) {
+        return String(mockEvent.id);
+    }
+
+    return null;
+}
+
+document.getElementById('registrationForm').addEventListener('submit', async (e) => {
+    e.preventDefault(); // prevent default form submit
+
+    const form = e.target;
+    const formData = new FormData(form);
+    const formDataObj = Object.fromEntries(formData.entries());
+
+    try {
+        // Get current user from localStorage
+        const currentUser = localStorage.getItem("currentUser");
+        if (!currentUser) {
+            alert("Please log in to register for events");
+            window.location.href = 'login.html';
+            return;
+        }
+
+        // Get event ID from URL parameter
+        const urlParams = new URLSearchParams(window.location.search);
+        let eventId = urlParams.get('id');
+
+        // If no eventId in URL, try to map from event name
+        if (!eventId && formDataObj.event_name) {
+            eventId = getEventIdFromTitle(formDataObj.event_name);
+        }
+
+        // First, try to send to Django backend if available
+        let backendSuccess = false;
+        try {
+            const response = await fetch('http://127.0.0.1:8000/api/register-event/', {
+                method: 'POST',
+                body: formData
+            });
+
+            const data = await response.json();
+            backendSuccess = data.status === 'success';
+        } catch (err) {
+            console.log("Backend not available, saving locally only");
+        }
+
+        // Debug: Log the registration data
+        console.log('Registration Data:', {
+            username: currentUser,
+            eventId: eventId,
+            eventName: formDataObj.event_name,
+            allEventsAvailable: window.allEventsList ? window.allEventsList.length : 'not loaded yet'
+        });
+
+        // Always save to localStorage for the organizer dashboard
+        const registration = {
+            id: Date.now(),
+            username: currentUser,
+            eventId: eventId || null,
+            eventName: formDataObj.event_name,
+            firstName: formDataObj.first_name,
+            lastName: formDataObj.last_name,
+            email: formDataObj.email,
+            mobile: formDataObj.mobile,
+            gender: formDataObj.gender,
+            amount: formDataObj.amount,
+            emergencyContact: formDataObj.emergency_contact,
+            medicalCondition: formDataObj.medical_condition,
+            registeredAt: new Date().toISOString()
+        };
+
+        console.log('Saved registration:', registration);
+        saveRegistration(registration);
+
+        // Save original form data to localStorage for thank-you page (PDF generation)
+        // Include both snake_case and camelCase for compatibility
+        const thankYouData = {
+            ...formDataObj,
+            username: currentUser,
+            eventId: eventId,
+            firstName: formDataObj.first_name,
+            lastName: formDataObj.last_name,
+            eventName: formDataObj.event_name,
+            emergencyContact: formDataObj.emergency_contact,
+            medicalCondition: formDataObj.medical_condition,
+            registeredAt: new Date().toISOString()
+        };
+        localStorage.setItem("registrationData", JSON.stringify(thankYouData));
+
+        // Redirect to frontend-only thank-you page
+        window.location.href = 'thankyou.html';
+
+    } catch (err) {
+        console.error("Error:", err);
+        alert('Request failed: ' + err.message);
+    }
+});
+</script>
+
+<script>
+function toggleQR() {
+    const qr = document.getElementById("qr-reader");
+    qr.style.display = qr.style.display === "block" ? "none" : "block";
+}
+</script>
+
+</body>
+</html>

@@ -1,0 +1,7 @@
+{
+    "builder.serverUrl": "http://127.0.0.1:5500/Athletics%20Event%20Platform/Athletics%20Event%20Platform/public/index.html",
+    "builder.command": "",
+    "builder.runDevServer": false,
+    "builder.autoDetectDevServer": true,
+    "builder.launchType": "editor"
+}

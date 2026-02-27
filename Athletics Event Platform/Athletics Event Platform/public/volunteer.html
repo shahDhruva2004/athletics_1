@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Volunteer Registration</title>
+<style>
+  /* General body and container */
+  body {
+    font-family: 'Segoe UI', Roboto, sans-serif;
+    background: linear-gradient(to right, #eef2ff, #f9fafb);
+    margin: 0;
+    padding: 0;
+  }
+
+  .container {
+    max-width: 700px;
+    margin: 50px auto;
+    background: #fff;
+    padding: 30px 40px;
+    border-radius: 16px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+  }
+
+  h1 {
+    text-align: center;
+    color: #1e40af;
+    margin-bottom: 5px;
+  }
+
+  p.intro {
+    text-align: center;
+    color: #6b7280;
+    margin-bottom: 30px;
+  }
+
+  /* Back button */
+  .back-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 18px;
+    font-size: 14px;
+    font-weight: 600;
+    color: #1e40af;
+    background-color: #fff;
+    border: 2px solid #1e40af;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.3s;
+    margin-bottom: 24px;
+    text-decoration: none;
+  }
+
+  .back-btn:hover {
+    background-color: #e0e7ff;
+  }
+
+  /* Form styling */
+  form {
+    display: flex;
+    flex-direction: column;
+    gap: 25px;
+  }
+
+  fieldset {
+    border: 1px solid #d1d5db;
+    border-radius: 12px;
+    padding: 20px;
+  }
+
+  legend {
+    font-weight: 600;
+    color: #1e40af;
+    padding: 0 10px;
+  }
+
+  input, select, textarea {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid #d1d5db;
+    border-radius: 10px;
+    font-size: 14px;
+    box-sizing: border-box;
+    margin-top: 8px;
+    transition: border-color 0.3s, box-shadow 0.3s;
+  }
+
+  input:focus, select:focus, textarea:focus {
+    border-color: #1e40af;
+    box-shadow: 0 0 0 2px rgba(59,130,246,0.2);
+    outline: none;
+  }
+
+  .flex-row {
+    display: flex;
+    gap: 15px;
+    flex-wrap: wrap;
+  }
+
+  .flex-row input {
+    flex: 1;
+  }
+
+  /* Availability checkboxes */
+  .availability-group {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 8px;
+  }
+
+  .availability-group label {
+    padding: 10px 20px;
+    border-radius: 50px;
+    border: 1px solid #d1d5db;
+    background-color: #f0f0ff;
+    cursor: pointer;
+    transition: 0.2s;
+    user-select: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 14px;
+  }
+
+  .availability-group input[type="checkbox"] {
+    display: none;
+  }
+
+  .availability-group input[type="checkbox"]:checked + span {
+    background-color: #1e40af;
+    color: #fff;
+    border-color: #1e40af;
+  }
+
+  .availability-group span {
+    display: inline-block;
+    min-width: 70px;
+    text-align: center;
+  }
+
+  /* Consent checkbox */
+  .consent label {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-top: 8px;
+    cursor: pointer;
+  }
+
+  .consent input[type="checkbox"] {
+    width: 18px;
+    height: 18px;
+    accent-color: #1e40af;
+  }
+
+  /* Submit button */
+  .submit-btn {
+    padding: 15px;
+    background-color: #1e40af;
+    color: #fff;
+    font-size: 16px;
+    font-weight: 500;
+    border: none;
+    border-radius: 12px;
+    cursor: pointer;
+    transition: 0.3s;
+  }
+
+  .submit-btn:hover {
+    background-color: #2563eb;
+  }
+
+  /* Success message */
+  .success {
+    display: none;
+    text-align: center;
+    color: green;
+    font-weight: 500;
+    margin-top: 15px;
+  }
+
+  @media (max-width: 600px) {
+    .flex-row {
+      flex-direction: column;
+    }
+    .availability-group {
+      flex-direction: column;
+    }
+  }
+</style>
+</head>
+<body>
+
+<div class="container">
+
+  <!-- Back to Events button -->
+  <button class="back-btn" onclick="goBackToEvents()">← Back to Events</button>
+
+  <h1>Volunteer Registration</h1>
+  <p class="intro">Become a volunteer and help us make the event successful! Fill out the form below.</p>
+
+  <form id="volunteerForm">
+
+    <!-- Personal Info -->
+    <fieldset>
+      <legend>Personal Details</legend>
+      <div class="flex-row">
+        <input type="text" name="firstName" placeholder="First Name" required>
+        <input type="text" name="lastName" placeholder="Last Name" required>
+      </div>
+      <input type="email" name="email" placeholder="Email" required>
+      <input type="tel" name="phone" placeholder="Phone Number" required>
+      <input type="date" name="dob" placeholder="Date of Birth" required>
+    </fieldset>
+
+    <!-- Volunteer Info -->
+    <fieldset>
+      <legend>Volunteer Details</legend>
+      <input type="text" name="eventName" placeholder="Event You Are Volunteering For" required>
+
+      <select name="role" required>
+        <option value="">Select Role</option>
+        <option value="helper">Helper</option>
+        <option value="first_aid">First Aid</option>
+        <option value="logistics">Logistics</option>
+        <option value="photographer">Photographer</option>
+        <option value="social_media">Social Media</option>
+      </select>
+
+      <label>Availability:</label>
+      <div class="availability-group">
+        <label>
+          <input type="checkbox" name="availability" value="morning">
+          <span>Morning</span>
+        </label>
+        <label>
+          <input type="checkbox" name="availability" value="afternoon">
+          <span>Afternoon</span>
+        </label>
+        <label>
+          <input type="checkbox" name="availability" value="evening">
+          <span>Evening</span>
+        </label>
+      </div>
+
+      <textarea name="skills" rows="3" placeholder="Skills / Experience (optional)"></textarea>
+    </fieldset>
+
+    <!-- Consent -->
+    <fieldset class="consent">
+      <label>
+        <input type="checkbox" name="consent" required>
+        I agree to the volunteer rules and privacy policy.
+      </label>
+    </fieldset>
+
+    <button type="submit" class="submit-btn">Submit Volunteer Form</button>
+    <p class="success" id="successMsg">✅ Thank you for registering! We will contact you soon.</p>
+  </form>
+
+</div>
+
+<script>
+function goBackToEvents() {
+  window.location.href = "index.html#events";
+}
+
+const form = document.getElementById("volunteerForm");
+const successMsg = document.getElementById("successMsg");
+
+form.addEventListener("submit", async (e) => {
+  e.preventDefault();
+
+  const formData = new FormData(form);
+  const data = {};
+
+  formData.forEach((value, key) => {
+    if (data[key]) {
+      if (!Array.isArray(data[key])) data[key] = [data[key]];
+      data[key].push(value);
+    } else {
+      data[key] = value;
+    }
+  });
+
+  const params = new URLSearchParams(window.location.search);
+  const eventId = params.get("eventId");
+
+  const payload = {
+    first_name: data.firstName,
+    last_name: data.lastName,
+    email: data.email,
+    phone: data.phone,
+    role: data.role,
+    availability: data.availability || [],
+    skills: data.skills || "",
+    event_id: eventId,
+    event_name: data.eventName
+  };
+
+  try {
+    const res = await fetch("http://127.0.0.1:8000/api/volunteers/", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload)
+    });
+
+    if (!res.ok) throw new Error();
+
+    successMsg.style.display = "block";
+
+    setTimeout(() => {
+      window.location.href = "organizer-dashboard.html?tab=volunteers";
+    }, 1000);
+
+  } catch {
+    alert("Submission failed");
+  }
+});
+</script>
+
+</body>
+</html>
